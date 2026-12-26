@@ -1,154 +1,47 @@
-🚀 HackNova – Multi-Factor Campus Access Control System
+# HackNova
 
-A real-time, multi-factor authentication system for campus entry, combining QR code scanning 📱, vehicle detection 🚗, license plate recognition 🔢, and face verification 🧑‍💻 to ensure secure and efficient access control.
+A campus gate check that runs on live video. It reads a student's QR code, checks the vehicle's number plate, then matches the face.
 
-📑 Table of Contents
+## How it works
 
-Overview
+1. **ID:** reads the student's ID from a QR code and looks it up.
+2. **Vehicle:** finds a car, motorbike, bus or truck with YOLOv8, reads the plate with Tesseract OCR, and compares it with the registered vehicle. If there is no vehicle, the person is treated as a pedestrian.
+3. **Face:** matches the face against the registered photo with OpenCV's LBPH recogniser.
 
-✨ Features
+The result of each step is shown on the video.
 
-🔄 System Flow
+## Built with
 
-💻 Installation
+Python, OpenCV, YOLOv8 (Ultralytics), Tesseract OCR, pyzbar
 
-⚙️ Configuration
+## Run it locally
 
-▶️ Usage
+You need Python, a camera and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract).
 
-📦 Dependencies
+```bash
+git clone https://github.com/roshanraundal15/HackNova_ML.git
+cd HackNova_ML
+pip install opencv-contrib-python pyzbar pytesseract ultralytics numpy
+```
 
-📜 License
+Then change these lines in `main.py`:
 
-🧐 Overview
+| Setting | What to set |
+| --- | --- |
+| `tesseract_cmd` | Where Tesseract is installed |
+| `url` | `0` for a webcam, or your IP camera's address |
+| `dataset` | Each person's ID, name, vehicle number and photo |
 
-HackNova is a proof-of-concept automated security checkpoint system. It sequentially verifies:
-
-🆔 ID Verification: Scans Moodle ID via QR code.
-
-🚘 Vehicle Verification: Detects the user’s vehicle, extracts license plate, and checks against the database.
-
-🧑‍🤝‍🧑 Face Verification: Confirms the user’s identity with pre-trained face images.
-
-✅ All steps display real-time feedback on the video feed, ensuring smooth access control.
-
-✨ Features
-
-📱 QR Code Scanning: Instantly reads Moodle IDs using pyzbar.
-
-🚗 Vehicle Detection: YOLOv8n detects cars, motorbikes, trucks, and buses.
-
-🔢 License Plate Recognition: Extracts plates and uses OCR (pytesseract) to read numbers.
-
-🧑‍💻 Face Recognition: OpenCV’s LBPH Face Recognizer for efficient verification.
-
-⏱️ Cooldown Mechanism: Prevents repeated scans of the same QR code.
-
-⚡ Real-time Processing: All steps run on live video feed with on-screen status updates.
-
-🔄 System Flow
-
-Scan QR Code: User presents Moodle ID.
-
-ID Verified ✅: System confirms user exists → proceed.
-
-ID Invalid ❌: Error message → process resets.
-
-Wait for Vehicle 🚘: Delay to allow user to position vehicle.
-
-Vehicle Detection:
-
-Vehicle Found: Extract and read plate → compare with registered vehicle.
-
-No Vehicle: Assume pedestrian → skip to face verification.
-
-Wait for Face 🧑‍💻: Short delay after vehicle check.
-
-Face Verification: Match user’s face against dataset.
-
-Final Status: Display success ✅ or failure ❌ for each step.
-
-💻 Installation
-1️⃣ Clone the Repository
-git clone https://your-repository-url.git
-cd HackNova
-
-2️⃣ Install Tesseract OCR
-
-Windows: Download
- and note the installation path (e.g., C:\Program Files\Tesseract-OCR)
-
-Linux:
-
-sudo apt update
-sudo apt install tesseract-ocr
-
-
-macOS:
-
-brew install tesseract
-
-
-⚠️ Update path in main.py:
-
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-
-3️⃣ Setup Python Environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-4️⃣ Install Dependencies
-pip install -r requirements.txt
-
-5️⃣ Download YOLOv8 Model
-
-ultralytics automatically downloads yolov8n.pt on first run.
-
-Manual download: YOLOv8 repository
-.
-
-6️⃣ Prepare Dataset
-
-Add user photos in project directory (img1.jpg, img2.png, etc.)
-
-Update dataset in main.py:
-
-dataset = {
-    '22102043': {'name': 'Rahul Sharma', 'vehicle_id': 'MH12AB1234', 'photo': 'img1.jpg'},
-    '22102055': {'name': 'Priya Singh', 'vehicle_id': 'MH04CD5678', 'photo': 'priya.png'},
-    # More users...
-}
-
-⚙️ Configuration
-
-url: Video source (0 for local webcam, IP camera URL otherwise)
-
-COOLDOWN_ID: Seconds before same QR code can be scanned again (default: 30)
-
-VEHICLE_WAIT: Delay before vehicle detection (default: 10s)
-
-FACE_WAIT: Delay before face recognition (default: 5s)
-
-▶️ Usage
+```bash
 python main.py
+```
 
+Press `q` to quit.
 
-Window titled "Campus Access System" opens.
+Timing is also set in `main.py`: `COOLDOWN_ID` (30 seconds before the same QR code is read again), `VEHICLE_WAIT` (10 seconds) and `FACE_WAIT` (5 seconds).
 
-Displays live feed and verification status.
+## Known gaps
 
-Press q to quit.
-
-📦 Dependencies
-
-opencv-python
-
-opencv-contrib-python
-
-pyzbar
-
-pytesseract
-
-ultralytics
-
-numpy
+- This is a proof of concept with one sample person stored in the code.
+- LBPH matching from a single photo is not strong enough for real security.
+- `facenet_keras.h5` is in the repository but the code does not use it.
